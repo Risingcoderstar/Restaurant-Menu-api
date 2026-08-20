@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Owner {
+  id         Int        @id @default(autoincrement())
+  name       String
+  email      String     @unique
+  password   String
+  phone      String?
+  created_at DateTime   @default(now())
+  categories Category[]
+}
+
+model Category {
+  id         Int      @id @default(autoincrement())
+  name       String
+  owner_id   Int
+  owner      Owner    @relation(fields: [owner_id], references: [id])
+  dishes     Dish[]
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@unique([owner_id, name])    // same owner can't have duplicate category names
+}
+
+model Dish {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  is_veg      Boolean  @default(true)
+  available   Boolean  @default(true)
+  category_id Int
+  category    Category @relation(fields: [category_id], references: [id])
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@unique([category_id, name])   // no duplicate dish in same category
+  @@index([category_id])
+}
